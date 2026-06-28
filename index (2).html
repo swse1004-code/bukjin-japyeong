@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北辰자평 - 격국·강약·성패·상희기신 판정기 V8.5 FINAL</title>
+    <style>
+        :root {
+            --bg: #040614;
+            --panel: #0b0e26;
+            --gold: #dfb15b;
+            --gold-dark: #b8892f;
+            --purple: #a876fa;
+            --blue: #77a7ff;
+            --red: #ff8f8f;
+            --green: #8ee6a6;
+            --text: #f7f0df;
+            --muted: #838ab6;
+            --border-gold: rgba(223, 177, 91, 0.3);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 16px; min-height: 100vh;
+            background: radial-gradient(circle at 50% 0%, #151a3d, var(--bg) 75%);
+            color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .container {
+            width: 100%; max-width: 560px; background-color: var(--panel);
+            border-radius: 24px; padding: 26px 16px; border: 1px solid var(--border-gold);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.85); text-align: center;
+        }
+        .brand-tag { font-size: 11px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+        h1 { font-size: 24px; margin: 0 0 4px; color: var(--gold); font-weight: 800; }
+        .subtitle { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+        .saju-input-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
+        .saju-col-label { font-size: 11px; color: var(--gold); font-weight: bold; margin-bottom: 4px; }
+        select {
+            width: 100%; background: #05071a; border: 1px solid var(--border-gold);
+            border-radius: 8px; padding: 10px 2px; color: #fff; font-size: 16px;
+            font-weight: bold; text-align: center; outline: none; cursor: pointer;
+        }
+        select:focus { border-color: var(--gold); }
+
+        .action-btn { width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 800; cursor: pointer; background: linear-gradient(90deg, var(--gold), var(--gold-dark)); color: #110c04; box-shadow: 0 6px 20px rgba(223,177,91,0.25); margin-bottom: 24px; }
+        .action-btn:active { transform: scale(0.97); }
+
+        .result-section { display: none; text-align: left; animation: fadeIn 0.4s ease-out forwards; }
+        .block-title { font-size: 13px; color: var(--gold); font-weight: bold; margin: 20px 0 8px 4px; letter-spacing: 1px; }
+        .reading-block {
+            background: rgba(0,0,0,0.35); border-radius: 14px; padding: 18px;
+            border: 1px solid rgba(255,255,255,0.04); margin-bottom: 4px; line-height: 1.72; font-size: 14px;
+        }
+        .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+        .mini-card { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 10px; }
+        .mini-label { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+        .mini-value { color: var(--text); font-weight: 800; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #110c04; background: var(--gold); margin-right: 6px; }
+        .badge-purple { background: var(--purple); color:#fff; }
+        .badge-blue { background: var(--blue); color:#061025; }
+        .badge-red { background: var(--red); color:#260606; }
+        .badge-green { background: var(--green); color:#06250f; }
+        .target-gold { color: var(--gold); font-weight: bold; font-size: 17px; }
+        .muted { color: var(--muted); }
+        .warning { color: #ffd08a; }
+        .strong { font-weight: 800; color: var(--gold); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand-tag">Zaping진전 Final Core v8.5</div>
+    <h1>北辰자평 V8.5 FINAL</h1>
+    <div class="subtitle">자평진전식 격국·강약·성패·상신/희신/기신 판정기</div>
+
+    <div class="saju-input-grid">
+        <div>
+            <div class="saju-col-label">시주(時)</div>
+            <select id="timeSky"></select>
+            <div style="margin-top:4px;"></div>
+            <select id="timeEarth"></select>
+        </div>
+        <div>
+            <div class="saju-col-label">일주(日)</div>
+            <select id="daySky" style="color:var(--gold);"></select>
+            <div style="margin-top:4px;"></div>
+            <select id="dayEarth"></select>
+        </div>
+        <div>
+            <div class="saju-col-label">월주(月)</div>
+            <select id="monthSky"></select>
+            <div style="margin-top:4px;"></div>
+            <select id="monthEarth" style="color:var(--purple);"></select>
+        </div>
+        <div>
+            <div class="saju-col-label">년주(年)</div>
+            <select id="yearSky"></select>
+            <div style="margin-top:4px;"></div>
+            <select id="yearEarth"></select>
+        </div>
+    </div>
+
+    <button class="action-btn" onclick="executeZapingCoreV8()">⚡ 북진자평 V8.5 FINAL 연산</button>
+
+    <div class="result-section" id="zapingResult">
+        <div class="block-title">[기본정보]</div>
+        <div class="reading-block" id="infoBlock"></div>
+
+        <div class="block-title">[격국]</div>
+        <div class="reading-block" id="gekBlock"></div>
+
+        <div class="block-title">[강약]</div>
+        <div class="reading-block" id="strengthBlock"></div>
+        <div class="block-title">[성패]</div>
+        <div class="reading-block" id="successBlock"></div>
+
+        <div class="block-title">[상신·희신·기신]</div>
+        <div class="reading-block" id="godBlock"></div>
+        <div class="block-title">[한줄판정]</div>
+        <div class="reading-block" style="border-left: 4px solid var(--purple); background: rgba(168,118,250,0.02);" id="panBlock"></div>
+    </div>
+</div>
+
+<script>
+    const SKY = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+    const EARTH = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+
+    const elementMap = {
+        "甲": { oheng: "木", type: "양" }, "乙": { oheng: "木", type: "음" },
+        "丙": { oheng: "火", type: "양" }, "丁": { oheng: "火", type: "음" },
+        "戊": { oheng: "土", type: "양" }, "己": { oheng: "土", type: "음" },
+        "庚": { oheng: "金", type: "양" }, "辛": { oheng: "金", type: "음" },
+        "壬": { oheng: "水", type: "양" }, "癸": { oheng: "水", type: "음" },
+        "寅": { oheng: "木", jizang: ["戊", "丙", "甲"], main: "甲", season: "초봄" },
+        "卯": { oheng: "木", jizang: ["甲", "乙"], main: "乙", season: "중봄" },
+        "辰": { oheng: "土", jizang: ["乙", "癸", "戊"], main: "戊", season: "늦봄" },
+        "巳": { oheng: "火", jizang: ["戊", "庚", "丙"], main: "丙", season: "초여름" },
+        "午": { oheng: "火", jizang: ["丙", "己", "丁"], main: "丁", season: "중여름" },
+        "未": { oheng: "土", jizang: ["丁", "乙", "己"], main: "己", season: "늦여름" },
+        "申": { oheng: "金", jizang: ["戊", "壬", "庚"], main: "庚", season: "초가을" },
+        "酉": { oheng: "金", jizang: ["庚", "辛"], main: "辛", season: "중가을" },
+        "戌": { oheng: "土", jizang: ["辛", "丁", "戊"], main: "戊", season: "늦가을" },
+        "亥": { oheng: "水", jizang: ["戊", "甲", "壬"], main: "壬", season: "초겨울" },
+        "子": { oheng: "水", jizang: ["壬", "癸"], main: "癸", season: "중겨울" },
+        "丑": { oheng: "土", jizang: ["癸", "辛", "己"], main: "己", season: "늦겨울" }
+    };
+
+    const gen = {"木":"火", "火":"土", "土":"金", "金":"水", "水":"木"};
+    const control = {"木":"土", "土":"水", "水":"火", "火":"金", "金":"木"};
+    const controlledBy = {"木":"金", "火":"水", "土":"木", "金":"火", "水":"土"};
+    const bornBy = {"木":"水", "火":"木", "土":"火", "金":"土", "水":"金"};
+
+    function initSelects(){
+        const skyIds = ["timeSky","daySky","monthSky","yearSky"];
+        const earthIds = ["timeEarth","dayEarth","monthEarth","yearEarth"];
+        skyIds.forEach(id => {
+            const sel = document.getElementById(id);
+            SKY.forEach(x => sel.add(new Option(id === "daySky" ? `${x}${x==="甲" ? " (일간)" : ""}` : x, x)));
+        });
+        earthIds.forEach(id => {
+            const sel = document.getElementById(id);
+            EARTH.forEach(x => sel.add(new Option(id === "monthEarth" ? `${x}${x==="寅" ? " (월령)" : ""}` : x, x)));
+        });
+        document.getElementById("timeSky").value = "丁";
+        document.getElementById("timeEarth").value = "巳";
+        document.getElementById("daySky").value = "癸";
+        document.getElementById("dayEarth").value = "丑";
+        document.getElementById("monthSky").value = "丁";
+        document.getElementById("monthEarth").value = "亥";
+        document.getElementById("yearSky").value = "庚";
+        document.getElementById("yearEarth").value = "戌";
+    }
+
+    function getShipSin(dayG, targetG) {
+        const dayO = elementMap[dayG].oheng;
+        const targetO = elementMap[targetG].oheng;
+        const isSameType = elementMap[dayG].type === elementMap[targetG].type;
+        const relations = {
+            "木": { "木": "비겁", "火": "식상", "土": "재성", "金": "관살", "水": "인성" },
+            "火": { "火": "비겁", "土": "식상", "金": "재성", "水": "관살", "木": "인성" },
+            "土": { "土": "비겁", "金": "식상", "水": "재성", "木": "관살", "火": "인성" },
+            "金": { "金": "비겁", "水": "식상", "木": "재성", "火": "관살", "土": "인성" },
+            "水": { "水": "비겁", "木": "식상", "火": "재성", "土": "관살", "金": "인성" }
+        };
+        let base = relations[dayO][targetO];
+        if (base === "비겁") return isSameType ? "비견" : "겁재";
+        if (base === "식상") return isSameType ? "식신" : "상관";
+        if (base === "재성") return isSameType ? "편재" : "정재";
+        if (base === "관살") return isSameType ? "편관" : "정관";
+        if (base === "인성") return isSameType ? "편인" : "정인";
+        return base;
+    }
+
+    function groupOf(ss){
+        if (["비견","겁재"].includes(ss)) return "비겁";
+        if (["정인","편인"].includes(ss)) return "인성";
+        if (["식신","상관"].includes(ss)) return "식상";
+        if (["정재","편재"].includes(ss)) return "재성";
+        if (["정관","편관"].includes(ss)) return "관살";
+        return ss;
+    }
+
+    function hasAny(map, arr){ return arr.some(k => map[k] && map[k].length); }
+    function firstOf(map, arr){ for (const k of arr){ if(map[k] && map[k].length) return {type:k, gan:map[k][0]}; } return null; }
+    function yesNo(v){ return v ? "O" : "X"; }
+
+    function evaluateGek(daySky, monthEarth, openCans){
+        const m = elementMap[monthEarth];
+        const mainGan = m.main;
+        const mainSS = getShipSin(daySky, mainGan);
+        const mainGroup = groupOf(mainSS);
+        const tuchul = m.jizang.filter(g => openCans.includes(g));
+        const isYangDay = elementMap[daySky].type === "양";
+        let finalGek = "";
+        let gekBaseType = "";
+        let selectedGan = mainGan;
+        let method = "월지 본기 취격";
+
+        if (mainGroup === "비겁") {
+            if (mainSS === "비견") {
+                finalGek = "건록격(建祿格)";
+                gekBaseType = "건록";
+                method = "월령 본기가 비견이면 건록격으로 취격";
+            } else {
+                finalGek = "월겁격(月劫格)";
+                gekBaseType = "월겁";
+                method = "월령 본기가 겁재이면 월겁격으로 취격";
+            }
+        } else if (tuchul.length > 0) {
+            selectedGan = tuchul[tuchul.length - 1];
+            const ss = getShipSin(daySky, selectedGan);
+            finalGek = `${ss}격`;
+            gekBaseType = ss;
+            method = `월지 지장간 중 천간 투출 [${tuchul.join(", ")}] 기준 취격`;
+        } else {
+            finalGek = `${mainSS}격(본기)`;
+            gekBaseType = mainSS;
+        }
+        return {finalGek, gekBaseType, selectedGan, mainGan, mainSS, tuchul, method};
+    }
+
+    function buildSkyMap(daySky, cans){
+        let map = {"정관": [], "편관": [], "정재": [], "편재": [], "식신": [], "상관": [], "정인": [], "편인": [], "비견": [], "겁재": []};
+        cans.forEach(can => { map[getShipSin(daySky, can)].push(can); });
+        return map;
+    }
+
+    function evaluateStrength(daySky, stems, branches){
+        const dayO = elementMap[daySky].oheng;
+        const monthO = elementMap[branches.month].oheng;
+        let support = 0;   // 인성·비겁: 나를 생조하는 힘
+        let drain = 0;     // 식상: 설기
+        let wealth = 0;    // 재성: 소모
+        let officer = 0;   // 관살: 극제
+        let details = [];
+        let flags = {deukryeong:false, deukji:false, deukse:false, tonggeun:false, tugan:false};
+        let rootCount = 0;
+        let rootList = [];
+
+        const posWeight = {year:0.65, month:1.35, day:1.15, time:0.85};
+        const mainHiddenWeight = {year:0.45, month:1.10, day:0.90, time:0.60};
+        const subHiddenWeight = {year:0.20, month:0.35, day:0.30, time:0.20};
+
+        function addByGroup(group, weight, label){
+            if (group === "비겁" || group === "인성") support += weight;
+            else if (group === "식상") drain += weight;
+            else if (group === "재성") wealth += weight;
+            else if (group === "관살") officer += weight;
+            if (label) details.push(label);
+        }
+
+        // 1) 월령은 단순 가산점이 아니라 왕쇠의 기준축으로 크게 반영
+        if (dayO === monthO) { support += 3.0; flags.deukryeong = true; details.push("득령: 월령이 비겁 계열 +3.0"); }
+        else if (bornBy[dayO] === monthO) { support += 2.2; flags.deukryeong = true; details.push("득령: 월령이 인성 계열 +2.2"); }
+        else if (gen[dayO] === monthO) { drain += 1.7; details.push("월령 식상 계절: 설기 +1.7"); }
+        else if (control[dayO] === monthO) { wealth += 2.0; details.push("월령 재성 계절: 소모 +2.0"); }
+        else if (controlledBy[dayO] === monthO) { officer += 2.2; details.push("월령 관살 계절: 극제 +2.2"); }
+
+        // 2) 천간 투출: 월간 > 시간 > 년간 순으로 보되, 생조/설소극을 분리
+        [["year",stems.year],["month",stems.month],["time",stems.time]].forEach(([pos, can]) => {
+            const ss = getShipSin(daySky, can);
+            const group = groupOf(ss);
+            const w = posWeight[pos];
+            addByGroup(group, w, `${pos}간 ${can}(${ss}) ${group} ${w.toFixed(2)}`);
+            if (group === "비겁" || group === "인성") { flags.deukse = true; flags.tugan = true; }
+        });
+
+        // 3) 지지 지장간 통근: 본기는 크게, 중기·여기는 작게 반영
+        Object.entries(branches).forEach(([pos, br]) => {
+            const jz = elementMap[br].jizang;
+            jz.forEach((gan, idx) => {
+                const ss = getShipSin(daySky, gan);
+                const group = groupOf(ss);
+                const isMain = idx === jz.length - 1;
+                const w = isMain ? mainHiddenWeight[pos] : subHiddenWeight[pos];
+                addByGroup(group, w, `${pos}지 ${br} 지장간 ${gan}(${ss}) ${group} ${w.toFixed(2)}`);
+                if (group === "비겁" || group === "인성") {
+                    rootCount += isMain ? 1 : 0.5;
+                    rootList.push(`${pos}:${br}/${gan}${isMain ? "본기" : "여기"}`);
+                }
+            });
+        });
+        if (rootCount > 0) { flags.tonggeun = true; }
+
+        // 4) 득지: 일지 자체가 생조 계열인지 별도 표기만 한다. 중복 가산은 하지 않음.
+        const dayMainGan = elementMap[branches.day].jizang[elementMap[branches.day].jizang.length - 1];
+        const dayMainGroup = groupOf(getShipSin(daySky, dayMainGan));
+        if (dayMainGroup === "비겁" || dayMainGroup === "인성") flags.deukji = true;
+
+        const anti = drain + wealth + officer;
+        const net = support - anti;
+        let result = "중화";
+        if (net >= 2.6 && support >= anti * 1.25) result = "신강";
+        else if (net <= -2.6 && anti >= support * 1.25) result = "신약";
+        else if (net >= 1.0) result = "중화신강";
+        else if (net <= -1.0) result = "중화신약";
+
+        const score = Math.round((50 + net * 8) * 10) / 10;
+        const summary = [
+            `생조세력 ${support.toFixed(2)}`,
+            `설기 ${drain.toFixed(2)}`,
+            `재성소모 ${wealth.toFixed(2)}`,
+            `관살극제 ${officer.toFixed(2)}`,
+            `순세력 ${net.toFixed(2)}`
+        ];
+
+        return {score, result, details: summary.concat(details), flags, rootCount, support, drain, wealth, officer, net};
+    }
+
+    function evaluateSuccessAndGods(gekBaseType, skyMap, strength){
+        let success = "성패 보류";
+        let reason = "격국을 보좌하거나 제어하는 천간 배합을 추가 확인해야 합니다.";
+        let sangsin = "운간 대기";
+        let heesin = "보조 세력 대기";
+        let gisin = "혼잡·파격 글자";
+
+        const has = (...types) => hasAny(skyMap, types);
+        const first = (...types) => firstOf(skyMap, types);
+        const pickText = (obj) => obj ? `${obj.type} [${obj.gan}]` : "없음";
+
+        if (gekBaseType === "건록" || gekBaseType === "월겁") {
+            const isWolgeop = gekBaseType === "월겁";
+            if (has("정관","편관")) { const p = first("정관","편관"); success = isWolgeop ? "월겁용관 성격" : "건록용관 성격"; sangsin = pickText(p); heesin = "재성·인성"; gisin = "비겁 과다·상관견관"; reason = "월령 비겁의 왕한 기운을 관살로 통제할 때 성격합니다."; }
+            else if (has("식신","상관")) { const p = first("식신","상관"); success = isWolgeop ? "월겁식상설기 성격" : "건록식상설기 성격"; sangsin = pickText(p); heesin = "재성"; gisin = "인성 과다·비겁 중첩"; reason = "관살이 없을 때 식상으로 왕한 기운을 설기하면 격이 살아납니다."; }
+            else { success = isWolgeop ? "월겁 제화부족" : "건록 제화부족"; sangsin = "관살 또는 식상 필요"; heesin = "재성"; gisin = "비겁"; reason = "왕한 비겁을 제어하거나 설기하는 글자가 부족합니다."; }
+        } else if (gekBaseType.includes("정관")) {
+            if (has("식신","상관") && !has("정인","편인")) { success = "상관견관 파격"; sangsin = "인성 필요"; heesin = "재성"; gisin = "상관"; reason = "정관격은 식상의 직접 견관을 꺼립니다."; }
+            else if (has("정재","편재")) { const p = first("정재","편재"); success = "재생관 성격"; sangsin = pickText(p); heesin = "인성"; gisin = "상관"; reason = "재성이 정관을 생하여 관의 청기를 보좌합니다."; }
+            else if (has("정인","편인")) { const p = first("정인","편인"); success = "관인상생 성격"; sangsin = pickText(p); heesin = "재성"; gisin = "상관"; reason = "관이 인으로 통관되어 일간에게 이어지는 구조입니다."; }
+            else { success = "정관청격"; sangsin = "월령 정관"; heesin = "재성·인성"; gisin = "상관"; reason = "파격 글자가 약하면 정관 자체를 청하게 씁니다."; }
+        } else if (gekBaseType.includes("편관")) {
+            if (has("식신")) { const p = first("식신"); success = "식신제살 성격"; sangsin = pickText(p); heesin = "재성보단 인성"; gisin = "재생살 과다"; reason = "칠살은 식신으로 제복할 때 가장 선명하게 성격합니다."; }
+            else if (has("정인","편인")) { const p = first("정인","편인"); success = "살인상생 성격"; sangsin = pickText(p); heesin = "비겁"; gisin = "재성 과다"; reason = "살의 압박을 인성으로 화하여 일간을 돕습니다."; }
+            else if (has("상관")) { const p = first("상관"); success = "상관합살/제살 후보"; sangsin = pickText(p); heesin = "인성"; gisin = "재성 과다"; reason = "상관으로 칠살을 제어하나 식신제살보다 거칠 수 있습니다."; }
+            else { success = "칠살 무제화"; sangsin = "식신 또는 인성 필요"; heesin = "비겁"; gisin = "재성"; reason = "칠살을 제복·화살하는 장치가 약합니다."; }
+        } else if (gekBaseType.includes("재")) {
+            if (strength.result.includes("약") && has("정인","편인")) { const p = first("정인","편인"); success = "재격용인 성격"; sangsin = pickText(p); heesin = "비겁"; gisin = "재성 과다"; reason = "재다신약이면 인성으로 일간을 먼저 살립니다."; }
+            else if (has("식신","상관")) { const p = first("식신","상관"); success = "식상생재 성격"; sangsin = pickText(p); heesin = "비겁"; gisin = "겁재 쟁재"; reason = "식상이 재성을 생하여 재격의 흐름을 열어줍니다."; }
+            else if (has("정관","편관")) { const p = first("정관","편관"); success = "재생관 성격"; sangsin = pickText(p); heesin = "인성"; gisin = "비겁"; reason = "재가 관을 생하여 사회적 격으로 이어집니다."; }
+            else { success = "재격 단용"; sangsin = "월령 재성"; heesin = "식상·관성"; gisin = "비겁"; reason = "재성을 감당할 신력 여부가 핵심입니다."; }
+        } else if (gekBaseType.includes("인")) {
+            if (strength.score >= 60 && has("정재","편재")) { const p = first("정재","편재"); success = "인수용재 성격"; sangsin = pickText(p); heesin = "식상"; gisin = "인성 과다"; reason = "인성이 태왕하면 재성으로 인성을 재단해야 합니다."; }
+            else if (has("식신","상관")) { const p = first("식신","상관"); success = "인수용식 성격"; sangsin = pickText(p); heesin = "재성"; gisin = "관살 혼잡"; reason = "인성의 학습·문서 기운을 식상으로 발현합니다."; }
+            else { success = "인성 과다 경계"; sangsin = "재성 또는 식상 필요"; heesin = "비겁"; gisin = "인성 중첩"; reason = "인성만 강하면 생각은 많고 발현이 약할 수 있습니다."; }
+        } else if (gekBaseType.includes("식신")) {
+            if (has("정재","편재")) { const p = first("정재","편재"); success = "식신생재 성격"; sangsin = pickText(p); heesin = "비겁"; gisin = "편인도식"; reason = "식신이 재를 생하여 생산·수익 구조가 됩니다."; }
+            else if (has("편관")) { const p = first("편관"); success = "식신제살 성격"; sangsin = pickText(p); heesin = "인성"; gisin = "편인"; reason = "식신으로 칠살을 제어하는 실전형 구조입니다."; }
+            else { success = "식신 단용"; sangsin = "재성 필요"; heesin = "비겁"; gisin = "편인"; reason = "식신의 발현 뒤 재성 연결이 필요합니다."; }
+        } else if (gekBaseType.includes("상관")) {
+            if (has("정인","편인")) { const p = first("정인","편인"); success = "상관패인 성격"; sangsin = pickText(p); heesin = "관성·비겁"; gisin = "재성 과다"; reason = "상관의 재능을 인성의 자격·문서·학문으로 제어합니다."; }
+            else if (has("정재","편재")) { const p = first("정재","편재"); success = "상관생재 성격"; sangsin = pickText(p); heesin = "비겁"; gisin = "정관 견관"; reason = "상관의 표현력이 재물 생산으로 이어집니다."; }
+            else if (has("정관")) { success = "상관견관 파격"; sangsin = "인성 필요"; heesin = "재성"; gisin = "정관"; reason = "상관과 정관이 직접 충돌합니다."; }
+            else { success = "상관 단용"; sangsin = "인성 또는 재성 필요"; heesin = "비겁"; gisin = "관성 혼잡"; reason = "상관은 인성으로 제어하거나 재성으로 유통해야 합니다."; }
+        }
+        return {success, reason, sangsin, heesin, gisin};
+    }
+
+
+
+    function makeOneLineJudgement(finalGek, strengthResult, success){
+        const formedPatterns = [
+            "상관패인",
+            "식신제살",
+            "살인상생",
+            "재왕생관",
+            "재생관",
+            "상관생재",
+            "식신생재",
+            "식상생재",
+            "관인상생",
+            "재격용인",
+            "인수용재",
+            "인수용식",
+            "월겁용관",
+            "건록용관",
+            "월겁식상설기",
+            "건록식상설기",
+            "정관청격",
+            "재격 단용",
+            "식신 단용",
+            "상관 단용"
+        ];
+
+        const unstablePatterns = [
+            "제화부족",
+            "무제화",
+            "상관견관",
+            "파격",
+            "재다신약",
+            "관살혼잡",
+            "성패 보류",
+            "인성 과다"
+        ];
+
+        if (unstablePatterns.some(k => success.includes(k))) {
+            return "격국의 제화장치가 원국에 완비되지 않아 후천 운에 따라 성패가 갈릴 수 있는 명식입니다.";
+        }
+
+        const matched = formedPatterns.find(k => success.includes(k));
+        if (matched) {
+            let clean = success
+                .replace(" 성격", "")
+                .replace(" 후보", "")
+                .trim();
+            return `${clean} 구조가 성립한 명식입니다.`;
+        }
+
+        return "격국의 성패를 원국 배합과 후천 운에서 함께 살펴야 하는 명식입니다.";
+    }
+
+
+    function executeZapingCoreV8() {
+        const stems = {
+            time: document.getElementById("timeSky").value,
+            day: document.getElementById("daySky").value,
+            month: document.getElementById("monthSky").value,
+            year: document.getElementById("yearSky").value
+        };
+        const branches = {
+            time: document.getElementById("timeEarth").value,
+            day: document.getElementById("dayEarth").value,
+            month: document.getElementById("monthEarth").value,
+            year: document.getElementById("yearEarth").value
+        };
+        const daySky = stems.day;
+        const mJiData = elementMap[branches.month];
+        const openCans = [stems.year, stems.month, stems.time];
+        const skyMap = buildSkyMap(daySky, openCans);
+        const gek = evaluateGek(daySky, branches.month, openCans);
+        const strength = evaluateStrength(daySky, stems, branches);
+        const gods = evaluateSuccessAndGods(gek.gekBaseType, skyMap, strength);
+
+        document.getElementById("infoBlock").innerHTML = `
+            • <strong>명조:</strong> ${stems.year}${branches.year}年 ${stems.month}${branches.month}月 <span class="strong">${stems.day}${branches.day}日</span> ${stems.time}${branches.time}時<br>
+            • <strong>일간:</strong> ${daySky} (${elementMap[daySky].oheng} / ${elementMap[daySky].type}간)<br>
+            • <strong>사령 월령:</strong> ${branches.month}지 (${mJiData.oheng}오행 / ${mJiData.season})<br>
+            • <strong>월지 지장간:</strong> [ ${mJiData.jizang.join(" ➔ ")} ] / 본기: <span class="strong">${mJiData.main}</span>
+        `;
+
+        document.getElementById("gekBlock").innerHTML = `
+            • <span class="badge">확정 격국</span> <strong>${gek.finalGek}</strong><br>
+            • <strong>취격 근거:</strong> ${gek.method}<br>
+            • <strong>월지 투출:</strong> ${gek.tuchul.length ? `[${gek.tuchul.join(", ")}] 투출` : "투출 없음 → 본기/월령 중심"}<br>
+            • <strong>월령 본기 십성:</strong> ${gek.mainGan} = ${gek.mainSS}
+        `;
+
+        document.getElementById("strengthBlock").innerHTML = `
+            • <span class="badge badge-blue">종합 강약</span> <strong>${strength.result}명조</strong><br>
+            <div class="mini-grid">
+                <div class="mini-card"><div class="mini-label">득령</div><div class="mini-value">${yesNo(strength.flags.deukryeong)}</div></div>
+                <div class="mini-card"><div class="mini-label">득지</div><div class="mini-value">${yesNo(strength.flags.deukji)}</div></div>
+                <div class="mini-card"><div class="mini-label">득세</div><div class="mini-value">${yesNo(strength.flags.deukse)}</div></div>
+            </div>
+        `;
+
+        document.getElementById("successBlock").innerHTML = `
+            • <span class="badge badge-purple">성패 구조</span> <strong>${gods.success}</strong><br>
+            • <strong>판정 이유:</strong> ${gods.reason}
+        `;
+
+        document.getElementById("godBlock").innerHTML = `
+            • <strong>상신:</strong> <span class="target-gold">${gods.sangsin}</span><br>
+            • <strong>희신:</strong> ${gods.heesin}<br>
+            • <strong>기신:</strong> <span class="warning">${gods.gisin}</span>
+        `;
+
+        const oneLine = makeOneLineJudgement(gek.finalGek, strength.result, gods.success);
+        document.getElementById("panBlock").innerHTML = `
+            <span class="target-gold">${oneLine}</span>
+        `;
+
+        document.getElementById("zapingResult").style.display = "block";
+        document.getElementById("zapingResult").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    initSelects();
+</script>
+</body>
+</html>
