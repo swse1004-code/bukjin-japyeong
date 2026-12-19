@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>北辰자평 - 격국·강약·성패·상희기신 판정기 V8.5 FINAL</title>
+    <title>북진 아카이브 · 자평 — 격국과 용신</title>
     <style>
         :root {
             --bg: #040614;
@@ -66,43 +66,76 @@
         .warning { color: #ffd08a; }
         .strong { font-weight: 800; color: var(--gold); }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 명식 입력부 전용: 기존 결과와 계산 엔진은 유지 */
+        .saju-input-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+        .saju-pillar { min-width:0; padding: 10px 4px 12px; border:1px solid var(--border-gold); border-radius:12px; background:rgba(4,6,20,.55); }
+        .saju-pillar.is-day { border:2px solid var(--gold); background:rgba(223,177,91,.06); padding:9px 3px 11px; }
+        .saju-pillar .saju-col-label { font-size:13px; }
+        .saju-god { height: 25px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text); padding-bottom:5px; }
+        .saju-pillar select { display:block; font-size:clamp(19px,6vw,29px); min-height:44px; padding:7px 0; color:var(--element-color,var(--text)); background:#05071a; }
+        .saju-pillar select + select {margin-top:6px;}
+        .saju-pillar option {color:var(--text); background:#05071a;}
+        .saju-hidden {border-top:1px solid var(--border-gold); margin-top:12px; padding-top:10px;}
+        .saju-hidden-title {font-size:11px; color:var(--muted); margin-bottom:6px;}
+        .saju-hidden-row {display:flex; gap:3px; align-items:baseline; justify-content:center; min-height:28px; white-space:nowrap;}
+        .saju-hidden-row b {font-size:clamp(16px,4.8vw,21px); color:var(--element-color);}
+        .saju-hidden-row span {font-size:clamp(10px,2.9vw,12px);}
+        .input-version {margin:-12px 0 20px; color:var(--muted); font-size:11px;}
+        @media(max-width:400px){body{padding:8px}.container{padding:22px 9px}.saju-input-grid{gap:4px}.saju-pillar{padding-left:2px;padding-right:2px}.saju-pillar.is-day{padding-left:1px;padding-right:1px}.saju-hidden-row{gap:2px}h1{font-size:22px}}
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="brand-tag">Zaping진전 Final Core v8.5</div>
-    <h1>北辰자평 V8.5 FINAL</h1>
-    <div class="subtitle">자평진전식 격국·강약·성패·상신/희신/기신 판정기</div>
+    <div class="brand-tag">BUKJIN ARCHIVE</div>
+    <h1>북진 아카이브 · 자평</h1>
+    <div class="subtitle">자평진전 · 격국 · 강약 · 성패 · 상신/희신/기신</div>
 
     <div class="saju-input-grid">
-        <div>
+        <div class="saju-pillar">
             <div class="saju-col-label">시주(時)</div>
-            <select id="timeSky"></select>
-            <div style="margin-top:4px;"></div>
-            <select id="timeEarth"></select>
+            <div class="saju-god" id="timeGod"></div>
+            <select id="timeSky" aria-label="시주(時) 천간"></select>
+            <select id="timeEarth" aria-label="시주(時) 지지"></select>
+            <div class="saju-hidden">
+                <div class="saju-hidden-title">지장간</div>
+                <div id="timeHidden"></div>
+            </div>
         </div>
-        <div>
+        <div class="saju-pillar is-day">
             <div class="saju-col-label">일주(日)</div>
-            <select id="daySky" style="color:var(--gold);"></select>
-            <div style="margin-top:4px;"></div>
-            <select id="dayEarth"></select>
+            <div class="saju-god" id="dayGod"></div>
+            <select id="daySky" aria-label="일주(日) 천간"></select>
+            <select id="dayEarth" aria-label="일주(日) 지지"></select>
+            <div class="saju-hidden">
+                <div class="saju-hidden-title">지장간</div>
+                <div id="dayHidden"></div>
+            </div>
         </div>
-        <div>
+        <div class="saju-pillar">
             <div class="saju-col-label">월주(月)</div>
-            <select id="monthSky"></select>
-            <div style="margin-top:4px;"></div>
-            <select id="monthEarth" style="color:var(--purple);"></select>
+            <div class="saju-god" id="monthGod"></div>
+            <select id="monthSky" aria-label="월주(月) 천간"></select>
+            <select id="monthEarth" aria-label="월주(月) 지지"></select>
+            <div class="saju-hidden">
+                <div class="saju-hidden-title">지장간</div>
+                <div id="monthHidden"></div>
+            </div>
         </div>
-        <div>
+        <div class="saju-pillar">
             <div class="saju-col-label">년주(年)</div>
-            <select id="yearSky"></select>
-            <div style="margin-top:4px;"></div>
-            <select id="yearEarth"></select>
+            <div class="saju-god" id="yearGod"></div>
+            <select id="yearSky" aria-label="년주(年) 천간"></select>
+            <select id="yearEarth" aria-label="년주(年) 지지"></select>
+            <div class="saju-hidden">
+                <div class="saju-hidden-title">지장간</div>
+                <div id="yearHidden"></div>
+            </div>
         </div>
     </div>
 
-    <button class="action-btn" onclick="executeZapingCoreV8()">⚡ 북진자평 V8.5 FINAL 연산</button>
+    <button class="action-btn" onclick="executeZapingCoreV8()">격국 분석 실행</button>
 
     <div class="result-section" id="zapingResult">
         <div class="block-title">[기본정보]</div>
@@ -157,11 +190,11 @@
         const earthIds = ["timeEarth","dayEarth","monthEarth","yearEarth"];
         skyIds.forEach(id => {
             const sel = document.getElementById(id);
-            SKY.forEach(x => sel.add(new Option(id === "daySky" ? `${x}${x==="甲" ? " (일간)" : ""}` : x, x)));
+            SKY.forEach(x => sel.add(new Option(x, x)));
         });
         earthIds.forEach(id => {
             const sel = document.getElementById(id);
-            EARTH.forEach(x => sel.add(new Option(id === "monthEarth" ? `${x}${x==="寅" ? " (월령)" : ""}` : x, x)));
+            EARTH.forEach(x => sel.add(new Option(x, x)));
         });
         document.getElementById("timeSky").value = "丁";
         document.getElementById("timeEarth").value = "巳";
@@ -495,7 +528,39 @@
         document.getElementById("zapingResult").scrollIntoView({behavior:"smooth", block:"start"});
     }
 
+    // UI 전용: 기존 오행·지장간·십성 함수를 그대로 재사용
+    const archiveColors = {"木":"#85DDA1","火":"#FF8883","土":"#DBAE69","金":"#D3D9E5","水":"#8AB9FF"};
+    function refreshArchivePillars() {
+        const day = document.getElementById("daySky").value;
+        ["time","day","month","year"].forEach(key => {
+            const sky = document.getElementById(key+"Sky");
+            const earth = document.getElementById(key+"Earth");
+            sky.style.setProperty("--element-color", archiveColors[elementMap[sky.value].oheng]);
+            earth.style.setProperty("--element-color", archiveColors[elementMap[earth.value].oheng]);
+            document.getElementById(key+"God").textContent = key==="day" ? "일간" : getShipSin(day, sky.value);
+            const hidden = document.getElementById(key+"Hidden");
+            hidden.replaceChildren(...elementMap[earth.value].jizang.map(gan => {
+                const row = document.createElement("div");
+                row.className = "saju-hidden-row";
+                const char = document.createElement("b");
+                char.textContent = gan;
+                char.style.setProperty("--element-color", archiveColors[elementMap[gan].oheng]);
+                const god = document.createElement("span");
+                god.textContent = getShipSin(day, gan);
+                row.append(char, god);
+                return row;
+            }));
+        });
+    }
     initSelects();
+    refreshArchivePillars();
+    document.querySelectorAll(".saju-pillar select").forEach(select => {
+        select.addEventListener("change", () => {
+            refreshArchivePillars();
+            // 이전 명식의 계산 결과가 새로운 명식의 결과로 오인되지 않도록 숨김
+            document.getElementById("zapingResult").style.display = "none";
+        });
+    });
 </script>
 </body>
 </html>
